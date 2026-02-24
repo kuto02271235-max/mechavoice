@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>メカボイス | 手袋を外す時間、今日で終わりにしよう</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #2A7A4B;
+    --green-mid: #3A9A5F;
+    --green-light: #EAF5EE;
+    --green-pale: #F4FAF6;
+    --green-border: #C8E6D0;
+    --offwhite: #FAFAF7;
+    --white: #FFFFFF;
+    --warm-gray: #F2EFE8;
+    --text-dark: #1C2B22;
+    --text-mid: #4A6355;
+    --text-light: #8AA898;
+    --shadow: rgba(42,122,75,0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--offwhite);
+    color: var(--text-dark);
+    overflow-x: hidden;
+    padding-bottom: 72px;
+  }
+
+  /* ===== HERO ===== */
+  .hero {
+    background: linear-gradient(160deg, #1A4A2E 0%, #2A7A4B 60%, #1E6040 100%);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 56px 24px 72px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 300px; height: 300px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+    pointer-events: none;
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; left: -40px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.03);
+    pointer-events: none;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.25);
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    margin-bottom: 28px;
+    width: fit-content;
+  }
+
+  .hero-headline {
+    font-weight: 900;
+    font-size: clamp(26px, 6.5vw, 42px);
+    line-height: 1.45;
+    color: white;
+    margin-bottom: 8px;
+  }
+
+  .hero-headline .accent {
+    color: #A8E6C0;
+    display: block;
+  }
+
+  .hero-sub {
+    font-size: 14px;
+    line-height: 1.9;
+    color: rgba(255,255,255,0.75);
+    margin: 20px 0 36px;
+    max-width: 460px;
+    padding: 16px 20px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 8px;
+    border-left: 3px solid rgba(168,230,192,0.6);
+  }
+
+  .hero-cta {
+    display: block;
+    background: white;
+    color: var(--green);
+    text-align: center;
+    font-size: 16px;
+    font-weight: 900;
+    padding: 20px 24px;
+    border-radius: 10px;
+    text-decoration: none;
+    max-width: 420px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    transition: transform 0.15s, box-shadow 0.15s;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-cta:active { transform: scale(0.98); }
+
+  .hero-cta-sub {
+    font-size: 11px;
+    color: var(--text-light);
+    display: block;
+    margin-top: 5px;
+    font-weight: 400;
+  }
+
+  /* ===== DEMO BOX ===== */
+  .demo-box {
+    margin-top: 40px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+    z-index: 1;
+    backdrop-filter: blur(4px);
+  }
+
+  .demo-header {
+    background: rgba(255,255,255,0.08);
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+  }
+
+  .demo-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: rgba(168,230,192,0.6);
+  }
+
+  .demo-title-text {
+    font-size: 11px;
+    color: rgba(255,255,255,0.45);
+    letter-spacing: 1px;
+    margin-left: 4px;
+  }
+
+  .demo-body { padding: 20px 18px; }
+
+  .voice-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .mic-pulse {
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    background: rgba(168,230,192,0.2);
+    border: 2px solid rgba(168,230,192,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+    animation: pulse 2.2s infinite;
+    margin-top: 2px;
+  }
+
+  @keyframes pulse {
+    0%,100% { box-shadow: 0 0 0 6px rgba(168,230,192,0.1); }
+    50% { box-shadow: 0 0 0 12px rgba(168,230,192,0.05); }
+  }
+
+  .voice-bubble {
+    background: rgba(255,255,255,0.08);
+    border-radius: 0 10px 10px 10px;
+    padding: 12px 14px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.8);
+    line-height: 1.7;
+    flex: 1;
+  }
+
+  .voice-label {
+    font-size: 10px;
+    color: rgba(168,230,192,0.8);
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+    font-weight: 700;
+  }
+
+  .convert-arrow {
+    text-align: center;
+    padding: 8px 0;
+    color: rgba(168,230,192,0.7);
+    font-size: 16px;
+    letter-spacing: 4px;
+  }
+
+  .result-card {
+    background: rgba(168,230,192,0.12);
+    border: 1px solid rgba(168,230,192,0.3);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+
+  .result-label {
+    font-size: 10px;
+    color: #A8E6C0;
+    letter-spacing: 1.5px;
+    margin-bottom: 10px;
+    font-weight: 700;
+  }
+
+  .result-text {
+    font-size: 13px;
+    color: rgba(255,255,255,0.88);
+    line-height: 1.85;
+  }
+
+  /* ===== SECTIONS ===== */
+  .section { padding: 60px 24px; }
+  .section-white { background: var(--white); }
+  .section-pale { background: var(--green-pale); }
+  .section-warm { background: var(--warm-gray); }
+
+  .section-label {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--green);
+    background: var(--green-light);
+    border: 1px solid var(--green-border);
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    font-weight: 900;
+    font-size: clamp(22px, 5.5vw, 32px);
+    line-height: 1.45;
+    margin-bottom: 28px;
+    color: var(--text-dark);
+  }
+
+  /* ===== PAIN ===== */
+  .pain-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .pain-item {
+    background: var(--white);
+    border-radius: 12px;
+    padding: 18px 18px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    border: 1px solid #E8E4DC;
+    border-left: 4px solid #E8A090;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+
+  .pain-emoji { font-size: 22px; flex-shrink: 0; margin-top: 1px; }
+
+  .pain-text { font-size: 14px; line-height: 1.75; color: var(--text-mid); }
+  .pain-text strong {
+    color: var(--text-dark);
+    display: block;
+    font-size: 15px;
+    margin-bottom: 4px;
+  }
+
+  /* ===== BEFORE / AFTER ===== */
+  .ba-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 24px;
+  }
+
+  .ba-card {
+    border-radius: 12px;
+    padding: 22px 18px;
+  }
+
+  .ba-before {
+    background: #FFF5F4;
+    border: 1px solid #FACCCC;
+  }
+
+  .ba-after {
+    background: var(--green-light);
+    border: 1px solid var(--green-border);
+  }
+
+  .ba-label {
+    font-size: 11px;
+    letter-spacing: 1px;
+    font-weight: 900;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+  }
+
+  .ba-before .ba-label { color: #C05050; }
+  .ba-after .ba-label { color: var(--green); }
+
+  .ba-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .ba-step {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--text-mid);
+  }
+
+  .step-num {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .ba-before .step-num { background: #FDE0E0; color: #C05050; }
+  .ba-after .step-num { background: var(--green-border); color: var(--green); }
+
+  .ba-time {
+    margin-top: 14px;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 10px 14px;
+    border-radius: 8px;
+  }
+
+  .ba-before .ba-time { background: #FDE0E0; color: #C05050; }
+  .ba-after .ba-time { background: var(--green-border); color: var(--green); }
+
+  /* ===== FEATURES ===== */
+  .features-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 24px;
+  }
+
+  .feature-card {
+    background: var(--white);
+    border-radius: 12px;
+    padding: 24px 20px;
+    box-shadow: 0 2px 16px var(--shadow);
+    border: 1px solid var(--green-border);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .feature-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--green), var(--green-mid));
+  }
+
+  .feature-num {
+    font-size: 36px;
+    font-weight: 900;
+    color: var(--green-border);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .feature-title {
+    font-weight: 900;
+    font-size: 17px;
+    margin-bottom: 10px;
+    color: var(--text-dark);
+    line-height: 1.45;
+  }
+
+  .feature-desc {
+    font-size: 14px;
+    line-height: 1.85;
+    color: var(--text-mid);
+  }
+
+  .feature-tag {
+    display: inline-block;
+    background: var(--green-light);
+    color: var(--green);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-top: 12px;
+    border: 1px solid var(--green-border);
+  }
+
+  /* ===== CLOSING ===== */
+  .closing {
+    background: linear-gradient(160deg, #1A4A2E 0%, #2A7A4B 100%);
+    padding: 64px 24px;
+    text-align: center;
+  }
+
+  .closing-title {
+    font-weight: 900;
+    font-size: clamp(24px, 6vw, 36px);
+    color: white;
+    line-height: 1.45;
+    margin-bottom: 16px;
+  }
+
+  .closing-title .accent { color: #A8E6C0; }
+
+  .closing-sub {
+    font-size: 14px;
+    color: rgba(255,255,255,0.7);
+    line-height: 1.9;
+    margin-bottom: 36px;
+  }
+
+  .steps-row {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 36px;
+    flex-wrap: wrap;
+  }
+
+  .step-pill {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.8);
+    text-align: center;
+    min-width: 90px;
+  }
+
+  .step-pill-icon { font-size: 22px; display: block; margin-bottom: 6px; }
+
+  .cta-final {
+    display: block;
+    background: white;
+    color: var(--green);
+    text-align: center;
+    font-size: 17px;
+    font-weight: 900;
+    padding: 22px 24px;
+    border-radius: 12px;
+    text-decoration: none;
+    max-width: 420px;
+    margin: 0 auto 16px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.15);
+    transition: transform 0.15s;
+  }
+
+  .cta-final:active { transform: scale(0.98); }
+
+  .cta-note {
+    font-size: 12px;
+    color: rgba(255,255,255,0.45);
+    line-height: 1.7;
+  }
+
+  /* ===== STICKY CTA ===== */
+  .sticky-cta {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: var(--green);
+    padding: 14px 20px;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 -2px 16px rgba(0,0,0,0.12);
+  }
+
+  .sticky-text {
+    color: white;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .sticky-btn {
+    background: white;
+    color: var(--green);
+    font-size: 13px;
+    font-weight: 900;
+    padding: 10px 18px;
+    border-radius: 8px;
+    text-decoration: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* fade in */
+  .fade-in {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+  .fade-in.visible { opacity: 1; transform: none; }
+</style>
+</head>
+<body>
+
+<!-- ===== HERO ===== -->
+<section class="hero">
+  <span class="hero-badge">🎙 自動車整備専用 音声AI</span>
+
+  <h1 class="hero-headline">
+    手袋を外す。PCを開く。
+    <span class="accent">その無駄な時間、<br>AIが今日で終わらせます。</span>
+  </h1>
+
+  <p class="hero-sub">
+    作業着のまま、手袋したまま、<br>
+    スマホに向かって喋るだけ。<br>
+    現場の騒音も、専門用語も、全部AIが拾います。
+  </p>
+
+  <a href="#form" class="hero-cta">
+    先行無料モニターに申し込む（3問だけ）
+    <span class="hero-cta-sub">クレジットカード不要・登録30秒・押し売りなし</span>
+  </a>
+
+  <div class="demo-box">
+    <div class="demo-header">
+      <div class="demo-dot"></div>
+      <div class="demo-dot" style="opacity:0.4"></div>
+      <div class="demo-dot" style="opacity:0.2"></div>
+      <span class="demo-title-text">MECHAVOICE — DEMO</span>
+    </div>
+    <div class="demo-body">
+      <div class="voice-row">
+        <div class="mic-pulse">🎙️</div>
+        <div class="voice-bubble">
+          <div class="voice-label">スマホは工具箱に置いたまま。指先は使いません</div>
+          「えーっと、ドラシャのブーツ破れてて、ロアアームのブッシュも劣化してたんで交換した。タイロッドエンドも一応確認したけど今回は問題なし」
+        </div>
+      </div>
+      <div class="convert-arrow">↓ 一瞬で変換 ↓</div>
+      <div class="result-card">
+        <div class="result-label">✅ 完成した作業記録</div>
+        <div class="result-text">
+          【作業内容】<br>
+          ・ドライブシャフトブーツ 破損 → 交換<br>
+          ・ロアアームブッシュ 劣化 → 交換<br>
+          ・タイロッドエンド 点検 → 異常なし（今回対応なし）
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ===== PAIN ===== -->
+<section class="section section-warm fade-in">
+  <span class="section-label">現場の本音</span>
+  <h2 class="section-title">こんな毎日、<br>ウンザリしていませんか？</h2>
+  <ul class="pain-list">
+    <li class="pain-item">
+      <span class="pain-emoji">🧤</span>
+      <div class="pain-text">
+        <strong>手袋を外すたびに作業が止まる</strong>
+        油まみれの指先では、スマホのフリック入力なんて絶対にやりたくない。記録のたびに手を洗って、また汚して…の繰り返し。
+      </div>
+    </li>
+    <li class="pain-item">
+      <span class="pain-emoji">🌙</span>
+      <div class="pain-text">
+        <strong>疲れた夕方に事務作業が山積みになる</strong>
+        日中は作業に集中。でも結局、疲れ切った後に車検記録簿・LINE報告・引き継ぎメモが待っている。
+      </div>
+    </li>
+    <li class="pain-item">
+      <span class="pain-emoji">😤</span>
+      <div class="pain-text">
+        <strong>「整備士なのに事務員みたいだ」</strong>
+        車を直したくてこの仕事を選んだのに、紙仕事に時間を取られる。それが本音じゃないですか。
+      </div>
+    </li>
+  </ul>
+</section>
+
+
+<!-- ===== BEFORE / AFTER ===== -->
+<section class="section section-white fade-in">
+  <span class="section-label">魔法の体験</span>
+  <h2 class="section-title">メカボイスを使うと<br>何が変わるのか</h2>
+  <div class="ba-wrap">
+    <div class="ba-card ba-before">
+      <div class="ba-label">🔴 今まで</div>
+      <div class="ba-steps">
+        <div class="ba-step"><span class="step-num">1</span>作業が終わる</div>
+        <div class="ba-step"><span class="step-num">2</span>手袋を外す</div>
+        <div class="ba-step"><span class="step-num">3</span>手を洗いに行く</div>
+        <div class="ba-step"><span class="step-num">4</span>事務所のPCを開く</div>
+        <div class="ba-step"><span class="step-num">5</span>専門用語を一から打ち込む</div>
+        <div class="ba-step"><span class="step-num">6</span>清書して保存する</div>
+      </div>
+      <div class="ba-time">⏱ 1件あたり平均20〜30分のロスタイム</div>
+    </div>
+    <div class="ba-card ba-after">
+      <div class="ba-label">🟢 メカボイスなら</div>
+      <div class="ba-steps">
+        <div class="ba-step"><span class="step-num">1</span>作業が終わる</div>
+        <div class="ba-step"><span class="step-num">2</span>スマホは工具箱の上。手袋の甲で画面をポンと叩く（※イヤホンも可）</div>
+        <div class="ba-step"><span class="step-num">3</span>現場でそのまま30秒喋る</div>
+        <div class="ba-step"><span class="step-num">4</span>完璧な作業記録が自動完成</div>
+      </div>
+      <div class="ba-time">✅ 記録がその場で完了。今日から早く帰れる。</div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ===== FEATURES ===== -->
+<section class="section section-pale fade-in">
+  <span class="section-label">選ばれる理由</span>
+  <h2 class="section-title">現場が「使える」と<br>思う3つの理由</h2>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-num">01</div>
+      <h3 class="feature-title">インパクトレンチの音の中でも<br>声だけを正確に拾う</h3>
+      <p class="feature-desc">コンプレッサー、工具の音、周りの会話……うるさい整備工場でも、AIがあなたの声だけを聞き取ります。静かな部屋でしか使えない普通の音声入力とは違います。</p>
+      <span class="feature-tag">現場騒音対応</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-num">02</div>
+      <h3 class="feature-title">「ドラシャ」「ロアアーム」<br>業界用語を完璧に理解する</h3>
+      <p class="feature-desc">一般的な音声入力は整備用語が通じません。メカボイスは国家1級整備士レベルの専門知識をAIに覚えさせています。略語も方言もそのままでOK。</p>
+      <span class="feature-tag">整備専門用語対応</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-num">03</div>
+      <h3 class="feature-title">「えーっと」「あの〜」は<br>自動で消えてキレイな文章に</h3>
+      <p class="feature-desc">喋りながら考えても大丈夫。言い淀みや語順がバラバラでも、AIが自動整理して業務記録にふさわしい正しい文章に直してくれます。</p>
+      <span class="feature-tag">自動補正機能</span>
+    </div>
+  </div>
+</section>
+
+
+<!-- ===== CLOSING CTA ===== -->
+<section class="closing fade-in" id="form">
+  <span class="section-label" style="background:rgba(255,255,255,0.15);border-color:rgba(255,255,255,0.25);color:white;">先行無料モニター</span>
+  <h2 class="closing-title">
+    今日から、現場で<br>
+    <span class="accent">喋るだけ</span>でいい。
+  </h2>
+  <p class="closing-sub">
+    登録はたった3問、30秒で完了します。<br>
+    クレジットカードも、難しい設定も一切不要。<br>
+    押し売りは絶対にしません。
+  </p>
+
+  <div class="steps-row">
+    <div class="step-pill"><span class="step-pill-icon">📝</span>3問に答える</div>
+    <div class="step-pill"><span class="step-pill-icon">📩</span>案内が届く</div>
+    <div class="step-pill"><span class="step-pill-icon">🎙️</span>無料で試す</div>
+  </div>
+
+  <a href="https://docs.google.com/forms/d/e/1FAIpQLSfOpQHrvAFiYHxhZTY6BnKaX_1WU5oc2Wbfn42s4HlC4HGG_A/viewform?usp=dialog" class="cta-final">
+    👆 先行無料モニターに申し込む
+  </a>
+  <p class="cta-note">
+    登録後は「業種・困っている作業・メール（任意）」の<br>
+    3問だけ。今すぐ30秒で完了します。
+  </p>
+</section>
+
+<footer style="background:#1A4A2E; padding:20px 24px; text-align:center; font-size:12px; color:rgba(255,255,255,0.3);">
+  © 2025 メカボイス（MechaVoice） All Rights Reserved.
+</footer>
+
+<!-- Sticky CTA -->
+<div class="sticky-cta">
+  <div class="sticky-text">先行無料モニター受付中<br>喋るだけで記録が完成するAI</div>
+  <a href="https://docs.google.com/forms/d/e/1FAIpQLSfOpQHrvAFiYHxhZTY6BnKaX_1WU5oc2Wbfn42s4HlC4HGG_A/viewform?usp=dialog" class="sticky-btn">今すぐ申し込む</a>
+</div>
+
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) e.target.classList.add('visible');
+    });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
